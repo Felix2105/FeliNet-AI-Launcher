@@ -1,4 +1,4 @@
-name: Build FeliNet AI Launcher v17 Executive Debug APK
+name: Build FeliNet AI Launcher v18 Executive Debug APK
 on:
   push:
     branches: [ main, master ]
@@ -24,11 +24,11 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FeliNet-AI-Launcher-v17-Executive-Debug-APK
+          name: FeliNet-AI-Launcher-v18-Executive-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
       - name: Publish APK to the apk branch
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FeliNet-AI-Launcher-v17-debug.apk
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FeliNet-AI-Launcher-v18-debug.apk
           cd /tmp/out
           git init -q -b apk
           git config user.name "github-actions[bot]"

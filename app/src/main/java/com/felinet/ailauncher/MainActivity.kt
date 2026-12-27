@@ -3,18 +3,15 @@ package com.felinet.ailauncher
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.webkit.JavascriptInterface
-import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -22,16 +19,6 @@ import org.json.JSONObject
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
-
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
-        fileUploadCallback?.onReceiveValue(uris)
-        fileUploadCallback = null
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,28 +31,7 @@ class MainActivity : AppCompatActivity() {
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             webViewClient = WebViewClient()
-            webChromeClient = object : WebChromeClient() {
-                override fun onShowFileChooser(
-                    webView: WebView?,
-                    filePathCallback: ValueCallback<Array<Uri>>?,
-                    fileChooserParams: FileChooserParams?
-                ): Boolean {
-                    fileUploadCallback?.onReceiveValue(null)
-                    fileUploadCallback = filePathCallback
-                    return try {
-                        val intent = fileChooserParams?.createIntent()
-                            ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                                addCategory(Intent.CATEGORY_OPENABLE)
-                                type = "*/*"
-                            }
-                        fileChooserLauncher.launch(intent)
-                        true
-                    } catch (e: Exception) {
-                        fileUploadCallback = null
-                        false
-                    }
-                }
-            }
+            webChromeClient = WebChromeClient()
             addJavascriptInterface(FeliNetBridge(), "FeliNetNative")
         }
 
@@ -76,6 +42,7 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false;") { result ->
                     if (result != "true") {
+                        // As a true HOME launcher, stay on the home screen rather than closing
                         if (webView.canGoBack()) {
                             webView.goBack()
                         }
@@ -87,6 +54,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        // Pressing the Home button brings the user back to the Executive Home tab
         if (::webView.isInitialized) {
             webView.evaluateJavascript("if (window.goHome) window.goHome();", null)
         }
@@ -161,20 +129,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun shareProfileJson(jsonText: String) {
-            runOnUiThread {
-                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "FeliNet Personal Profile & Lynnie Memory")
-                    putExtra(Intent.EXTRA_TEXT, jsonText)
-                }
-                startActivity(Intent.createChooser(sendIntent, "Export / Share FeliNet Profile"))
-            }
-        }
-
-        @JavascriptInterface
         fun getPlatformInfo(): String {
-            return "FeliNet AI Launcher v16 Editable (Native Android HOME Launcher)"
+            return "FeliNet AI Launcher v18.0 (ProMaestro Executive OS)"
         }
     }
 }

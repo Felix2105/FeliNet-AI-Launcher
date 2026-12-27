@@ -1,36 +1,43 @@
-# FeliNet AI Launcher v17 — PSG ProMaestro Executive
+# FeliNet AI Launcher v18 — ProMaestro Executive OS
 
-A local-first Android HOME launcher upgrade based on the v16 editable mobile harness.
+A native Android HOME launcher with an offline-first executive workspace.
 
-## Included in v17
-- Executive navy / gold / silver interface with PSG crest.
-- Command dashboard with live local totals (sales, tasks and contacts).
-- Business Hub: sales ledger and customer/contact register.
-- Task and project command queue with due dates, priorities and completion states.
-- Lynnie offline assistant for summaries of locally saved workspace data.
-- Installed Android app drawer using the existing native bridge.
-- JSON backup export and restore for profile, tasks, sales, contacts and chat history.
-- Native controls for Android HOME selection and Accessibility settings.
+## What's new in v18
+- Refreshed executive UI: deep navy, gold and platinum visual system with responsive mobile layouts.
+- Executive dashboard with live local summaries for tasks, recorded sales and installed apps.
+- Native Android app drawer with search and app launching through the existing Kotlin bridge.
+- Business sales ledger with SZL (E) formatting and CSV export.
+- Task manager with priority, due date, completion and deletion.
+- Lynnie command-pad interface and locally saved executive notes.
+- Android HOME and Accessibility settings shortcuts.
+- JSON workspace backup and local data reset.
+- Local persistence using WebView localStorage.
 
-## Important operational notes
-- The dashboard reports only data actually entered and saved in this installation.
-- Lynnie is a local rule-based assistant in this build; no cloud AI service is connected.
-- Weather, WhatsApp notification reading/replies, calendar sync, background automation,
-  biometric lock and SQLite backend are not implemented as live services by this web UI.
-- Android Accessibility must be enabled explicitly in Android Settings. This app does not
-  silently enable system services.
-- Local workspace records are stored in WebView localStorage. Export JSON backups regularly.
+## Important capability notes
+- Lynnie is a local interface in this build. No AI provider, API endpoint or credentials are configured, so it does not make live AI calls.
+- The automation screen exposes Android settings entry points. It does not claim to run background automation rules.
+- Sales, tasks and notes are stored on this device in WebView localStorage. Clearing app data or uninstalling can erase them. Export a backup periodically.
+- The ledger is a simple record-keeping tool, not a tax, accounting or payment-processing system.
+- The app drawer relies on Android package visibility and the existing `QUERY_ALL_PACKAGES` permission. Distribution through Google Play may require policy review.
 
-## Build
-Open this project in Android Studio with Android Gradle Plugin/Kotlin support, or build
-from a configured Gradle environment:
+## Build a debug APK
+Requirements: Android Studio or Gradle with Android SDK installed, JDK 17, and Android SDK platform 34.
 
+From this directory:
 ```bash
 gradle assembleDebug
 ```
-
-Debug APK output:
+APK output:
 `app/build/outputs/apk/debug/app-debug.apk`
 
-The debug build retains the `.debug` application ID suffix so it can be installed beside
-a release build. The existing package namespace and HOME launcher intent are preserved.
+## Install and set as launcher
+1. Build and install the debug APK.
+2. Open FeliNet ProMaestro OS.
+3. Choose **Set default launcher** on the Home page.
+4. Select FeliNet when Android asks for a Home app.
+5. Enable Accessibility only if you later add and need accessibility-based workflows.
+
+## Project structure
+- `app/src/main/java/.../MainActivity.kt` — native WebView host and Android bridge.
+- `app/src/main/java/.../FeliNetAccessibilityBridge.kt` — accessibility service shell.
+- `app/src/main/assets/web/index.html` — executive workspace UI and local functionality.

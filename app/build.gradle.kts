@@ -11,8 +11,8 @@ android {
         applicationId = "com.felinet.ailauncher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 19
-        versionName = "17.0.0-executive"
+        versionCode = 18
+        versionName = "18.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
