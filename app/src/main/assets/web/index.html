@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080d18">
-<title>FeliNet ProMaestro Executive OS</title>
+<title>The Maestro Pro Launcher</title>
 <style>
 :root{--bg:#080d18;--panel:#101a2b;--panel2:#152238;--line:rgba(218,183,92,.2);--gold:#d9b65f;--gold2:#f2d98e;--silver:#c4ccd8;--muted:#8491a5;--white:#f5f6f8;--green:#55c99a;--red:#f07c7c;--blue:#78aee8}
 *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1a2b47 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:88px}
@@ -31,7 +31,7 @@ main{max-width:680px;margin:auto;padding:16px 15px}.page{display:none;animation:
 <header class="top">
  <div class="brand">
   <svg class="crest" viewBox="0 0 100 100" aria-label="PSG crest"><circle cx="50" cy="50" r="45" fill="#101a2b" stroke="#d9b65f" stroke-width="3"/><path d="M30 30l5-13 12 8 3-13 5 13 12-8 5 13" fill="#d9b65f"/><text x="50" y="61" text-anchor="middle" font-size="26" font-weight="900" fill="#f2d98e">P<tspan fill="#c4ccd8">S</tspan>G</text><path d="M28 70h44" stroke="#d9b65f" stroke-width="2"/><text x="50" y="81" text-anchor="middle" font-size="6" letter-spacing="2" fill="#c4ccd8">PROMAESTRO</text></svg>
-  <div><div class="brandname">FELINET <span style="color:#c4ccd8">AI</span></div><div class="brandsub">PROMAESTRO EXECUTIVE OS · V18</div></div>
+  <div><div class="brandname">MAESTRO <span style="color:#c4ccd8">PRO</span></div><div class="brandsub">THE MAESTRO PRO LAUNCHER · V18</div></div>
  </div>
  <div class="topright"><div class="time" id="clock">--:--</div><div class="date" id="today">LOADING</div></div>
 </header>
@@ -53,14 +53,14 @@ main{max-width:680px;margin:auto;padding:16px 15px}.page{display:none;animation:
  </div></div>
  <div class="sectionhead"><h2>Priority desk</h2><small>LIVE LOCAL SUMMARY</small></div>
  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Your next actions</h3><span class="tag">ON DEVICE</span></div><div id="priorityList" class="list" style="margin-top:10px"></div></div>
- <div class="panel"><h3>Launcher controls</h3><div class="subline">Make FeliNet your Android home screen and open device automation settings.</div><div class="btnrow"><button class="btn" onclick="nativeCall('openHomeLauncherSettings')">Set default launcher</button><button class="btn ghost" onclick="nativeCall('openAccessibilitySettings')">Accessibility settings</button></div></div>
+ <div class="panel"><h3>Launcher controls</h3><div class="subline">Make Maestro Pro your Android home screen and open device automation settings.</div><div class="btnrow"><button class="btn" onclick="nativeCall('openHomeLauncherSettings')">Set default launcher</button><button class="btn ghost" onclick="nativeCall('openAccessibilitySettings')">Accessibility settings</button></div></div>
 </section>
 
 <section class="page" id="page-apps">
  <div class="eyebrow">Device workspace</div><div class="welcome">App <span>library.</span></div><div class="subline">Search and launch apps installed on your Android device.</div>
  <div class="appsearch"><input class="field" id="appSearch" placeholder="⌕  Search installed apps..." oninput="renderApps()"></div>
  <div class="sectionhead"><h2>Installed applications</h2><small id="appCount">LOADING</small></div><div class="appgrid" id="appGrid"></div>
- <div class="panel" style="margin-top:14px"><div class="subline">If the app list is empty, reopen FeliNet or check Android app visibility settings.</div><div class="btnrow"><button class="btn ghost" onclick="loadApps()">Refresh app list</button></div></div>
+ <div class="panel" style="margin-top:14px"><div class="subline">If the app list is empty, reopen Maestro Pro or check Android app visibility settings.</div><div class="btnrow"><button class="btn ghost" onclick="loadApps()">Refresh app list</button></div></div>
 </section>
 
 <section class="page" id="page-business">
@@ -78,20 +78,20 @@ main{max-width:680px;margin:auto;padding:16px 15px}.page{display:none;animation:
 
 <section class="page" id="page-lynnie">
  <div class="eyebrow">Personal assistant interface</div><div class="welcome">Lynnie <span>AI.</span></div><div class="subline">A local command pad for capturing ideas and planning next steps.</div>
- <div class="panel" style="margin-top:15px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Lynnie workspace</h3><span class="tag">LOCAL MODE</span></div><div class="chat" id="chat"><div class="bubble">Welcome to FeliNet v18. I can help capture a task or note in this local workspace. Live AI responses require an AI service connection, which is not configured in this build.</div></div><input class="field" id="chatInput" placeholder="Type a command or idea..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send to workspace</button></div>
+ <div class="panel" style="margin-top:15px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Lynnie workspace</h3><span class="tag">LOCAL MODE</span></div><div class="chat" id="chat"><div class="bubble">Welcome to Maestro Pro v18. I can help capture a task or note in this local workspace. Live AI responses require an AI service connection, which is not configured in this build.</div></div><input class="field" id="chatInput" placeholder="Type a command or idea..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send to workspace</button></div>
  <div class="panel"><h3>Executive notes</h3><textarea class="field" id="notes" placeholder="Capture meeting notes, ideas and reminders..."></textarea><div class="btnrow"><button class="btn" onclick="saveNotes()">Save notes</button><button class="btn ghost" onclick="clearNotes()">Clear</button></div></div>
 </section>
 
 <section class="page" id="page-auto">
  <div class="eyebrow">System operations</div><div class="welcome">Automation <span>centre.</span></div><div class="subline">Manage Android integration points and launcher preferences.</div>
  <div class="panel" style="margin-top:15px"><h3>Android integration</h3><div class="list">
-  <div class="listitem"><div class="grow"><strong>Native HOME launcher</strong><small>FeliNet can be selected as your default home app.</small></div><span class="tag">AVAILABLE</span></div>
+  <div class="listitem"><div class="grow"><strong>Native HOME launcher</strong><small>Maestro Pro can be selected as your default home app.</small></div><span class="tag">AVAILABLE</span></div>
   <div class="listitem"><div class="grow"><strong>Installed app bridge</strong><small>Opens apps through Android package manager.</small></div><span class="tag">AVAILABLE</span></div>
   <div class="listitem"><div class="grow"><strong>Accessibility service</strong><small>Android requires you to enable this manually in Settings.</small></div><span class="tag">OPTIONAL</span></div>
   <div class="listitem"><div class="grow"><strong>AI connectivity</strong><small>No API endpoint or credentials are configured.</small></div><span class="tag" style="color:var(--gold2)">NOT CONNECTED</span></div>
  </div><div class="btnrow"><button class="btn" onclick="nativeCall('openAccessibilitySettings')">Open accessibility settings</button><button class="btn ghost" onclick="nativeCall('openHomeLauncherSettings')">Default home settings</button></div></div>
  <div class="panel"><h3>Workspace data</h3><div class="subline">Tasks, sales and notes are stored locally in this app's WebView storage. Clearing app data or uninstalling may remove them.</div><div class="btnrow"><button class="btn ghost" onclick="backupData()">Export workspace backup</button><button class="btn danger" onclick="resetData()">Reset local data</button></div></div>
- <div class="panel"><h3>About this build</h3><div class="subline">FeliNet AI Launcher v18.0 · ProMaestro Executive OS<br>Android native HOME launcher · Offline-first workspace</div></div>
+ <div class="panel"><h3>About this build</h3><div class="subline">The Maestro Pro Launcher v18.1<br>Android native HOME launcher · Offline-first workspace</div></div>
 </section>
 </main>
 <nav class="nav">
@@ -134,7 +134,7 @@ function sendChat(){const inp=$('chatInput'),v=inp.value.trim();if(!v)return;con
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportSales(){const lines=[['Date','Client','Type','Amount'],...state.sales.map(x=>[x.date,x.client,x.type,x.amount])];download('felinet-sales.csv',lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');}
 function backupData(){download('felinet-workspace-backup.json',JSON.stringify({version:18,exportedAt:new Date().toISOString(),...state},null,2),'application/json');toast('Workspace backup exported.')}
-function resetData(){if(!confirm('Permanently delete all local FeliNet tasks, sales and notes?'))return;state={sales:[],tasks:[],notes:''};$('notes').value='';persist();refresh();toast('Local workspace reset.')}
+function resetData(){if(!confirm('Permanently delete all local Maestro Pro tasks, sales and notes?'))return;state={sales:[],tasks:[],notes:''};$('notes').value='';persist();refresh();toast('Local workspace reset.')}
 loadState();loadApps();tick();setInterval(tick,15000);
 window.goHome=()=>showPage('home');
 window.onAndroidBack=()=>{const active=document.querySelector('.page.active');if(active&&active.id!=='page-home'){showPage('home');return true}return false};

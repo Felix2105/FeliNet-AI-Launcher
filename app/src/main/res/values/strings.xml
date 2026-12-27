@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FeliNet ProMaestro OS</string>
-    <string name="accessibility_desc">FeliNet ProMaestro Executive OS Android integration bridge.</string>
+    <string name="app_name">The Maestro Pro Launcher</string>
+    <string name="accessibility_desc">The Maestro Pro Launcher Android integration bridge.</string>
 </resources>

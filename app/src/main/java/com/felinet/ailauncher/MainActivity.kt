@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getPlatformInfo(): String {
-            return "FeliNet AI Launcher v18.0 (ProMaestro Executive OS)"
+            return "The Maestro Pro Launcher v18.1"
         }
     }
 }

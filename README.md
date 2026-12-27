@@ -1,4 +1,4 @@
-# FeliNet AI Launcher v18 — ProMaestro Executive OS
+# The Maestro Pro Launcher
 
 A native Android HOME launcher with an offline-first executive workspace.
 
@@ -32,9 +32,9 @@ APK output:
 
 ## Install and set as launcher
 1. Build and install the debug APK.
-2. Open FeliNet ProMaestro OS.
+2. Open The Maestro Pro Launcher.
 3. Choose **Set default launcher** on the Home page.
-4. Select FeliNet when Android asks for a Home app.
+4. Select The Maestro Pro Launcher when Android asks for a Home app.
 5. Enable Accessibility only if you later add and need accessibility-based workflows.
 
 ## Project structure
