@@ -1,7 +1,7 @@
-name: Build FeliNet AI Launcher v17 Executive Debug APK
+name: Build Fix-it Kings Launcher Debug APK
 on:
   push:
-    branches: [ main, master ]
+    branches: [ fixit-kings ]
   workflow_dispatch:
 
 permissions:
@@ -24,14 +24,14 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FeliNet-AI-Launcher-v17-Executive-Debug-APK
+          name: Fix-it-Kings-Launcher-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
-      - name: Publish APK to the apk branch
+      - name: Publish APK to the apk-fixit-kings branch
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FeliNet-AI-Launcher-v17-debug.apk
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/Fix-it-Kings-Launcher-debug.apk
           cd /tmp/out
-          git init -q -b apk
+          git init -q -b apk-fixit-kings
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "Debug APK from ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk-fixit-kings

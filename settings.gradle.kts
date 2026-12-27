@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "FeliNet_AI_Launcher_v17_Executive"
+rootProject.name = "FixIt_Kings_Launcher"
 include(":app")
