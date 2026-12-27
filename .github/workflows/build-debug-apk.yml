@@ -1,7 +1,7 @@
-name: Build FeliNet AI Launcher v17 Executive Debug APK
+name: Build PSG Fix-it Maestro Launcher APK
 on:
   push:
-    branches: [ main, master ]
+    branches: [ psg-maestro-launcher ]
   workflow_dispatch:
 
 permissions:
@@ -24,14 +24,14 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FeliNet-AI-Launcher-v17-Executive-Debug-APK
+          name: PSG-Fix-it-Maestro-Launcher-APK
           path: app/build/outputs/apk/debug/*.apk
-      - name: Publish APK to the apk branch
+      - name: Publish APK to the apk-maestro branch
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FeliNet-AI-Launcher-v17-debug.apk
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/PSG-Fix-it-Maestro-Launcher.apk
           cd /tmp/out
-          git init -q -b apk
+          git init -q -b apk-maestro
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -q -m "Debug APK from ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk
+          git add . && git commit -q -m "APK from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk-maestro

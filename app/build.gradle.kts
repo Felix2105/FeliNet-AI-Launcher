@@ -8,11 +8,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.felinet.ailauncher"
+        applicationId = "com.psg.maestrolauncher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 19
-        versionName = "17.0.0-executive"
+        versionCode = 18
+        versionName = "17.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
