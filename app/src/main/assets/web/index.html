@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PSG - Fix-it Kings Launcher</title>
+<style>
+  :root {
+    --navy: #0a0f1d;
+    --card: #11182c;
+    --card2: #172038;
+    --gold: #d4af37;
+    --gold-bright: #f3d266;
+    --silver: #c0c0c0;
+    --text: #f4f6fb;
+    --muted: #8a94a6;
+    --green: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--navy); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: linear-gradient(180deg, #10172b, #0a0f1d);
+    border-bottom: 1px solid rgba(212,175,55,0.28);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 15px; color: var(--gold-bright); letter-spacing: 0.3px; }
+  .brand p { font-size: 10px; color: var(--silver); }
+  .clock { text-align: right; font-size: 11px; color: var(--gold); font-weight: 700; }
+  .container { padding: 12px; display: none; }
+  .container.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid rgba(212,175,55,0.22);
+    border-radius: 14px; padding: 13px; margin-bottom: 11px;
+  }
+  .card h2 { font-size: 13px; color: var(--gold-bright); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .stat { background: var(--card2); border-radius: 10px; padding: 10px; border: 1px solid rgba(192,192,192,0.12); cursor: pointer; }
+  .stat .label { font-size: 10px; color: var(--muted); }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--gold); margin-top: 2px; word-break: break-word; }
+  .stat .hint { font-size: 9px; color: var(--silver); opacity: 0.65; margin-top: 2px; }
+  .btn {
+    display: inline-block; background: linear-gradient(135deg, var(--gold), #b08a1e);
+    color: #0a0f1d; border: none; border-radius: 9px; padding: 9px 12px;
+    font-weight: 700; font-size: 12px; cursor: pointer; margin-top: 7px; margin-right: 4px;
+  }
+  .btn-outline {
+    background: transparent; color: var(--gold-bright);
+    border: 1px solid var(--gold);
+  }
+  .btn-danger {
+    background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4);
+    padding: 4px 8px; font-size: 11px; border-radius: 6px; margin: 0;
+  }
+  .btn-small { padding: 4px 8px; font-size: 11px; border-radius: 6px; margin: 0; }
+  .chat-box { height: 220px; overflow-y: auto; background: #0c1222; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12.5px; }
+  .msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 10px; max-width: 88%; line-height: 1.35; }
+  .msg.ai { background: #192440; border-left: 3px solid var(--gold); }
+  .msg.me { background: rgba(212,175,55,0.18); margin-left: auto; text-align: right; }
+  label.fld { display: block; font-size: 11px; color: var(--silver); margin-top: 8px; }
+  input, textarea {
+    width: 100%; background: #0c1222; color: var(--text); border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin-top: 4px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 10px; }
+  .app-tile {
+    background: var(--card2); border: 1px solid rgba(212,175,55,0.16);
+    border-radius: 12px; padding: 9px 5px; text-align: center; cursor: pointer;
+  }
+  .app-tile .icon {
+    width: 38px; height: 38px; margin: 0 auto 5px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(212,175,55,0.28), rgba(192,192,192,0.12));
+    color: var(--gold-bright); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; border: 1px solid rgba(212,175,55,0.35);
+  }
+  .app-tile .name { font-size: 10px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sale-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+  }
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    background: #0d1426; border-top: 1px solid rgba(212,175,55,0.3);
+    display: flex; justify-content: space-around; align-items: center; z-index: 30;
+  }
+  .nav button {
+    background: none; border: none; color: var(--muted); font-size: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  .nav button.active { color: var(--gold-bright); font-weight: 700; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: rgba(34,197,94,0.2); color: var(--green); }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.png" width="42" height="42" alt="PSG Fix-it Kings" />
+    <div>
+      <h1 id="hdrTitle">PSG - Fix-it Kings Launcher</h1>
+      <p id="hdrSub">PSG ProMaestro &bull; Fix-It Kings</p>
+    </div>
+  </div>
+  <div class="clock" id="clock">--:-- SAST</div>
+</header>
+
+<!-- HOME TAB -->
+<div id="tab-home" class="container active">
+  <div class="card">
+    <h2><span id="welcomeTitle">Executive Overview</span> <span class="badge">Editable</span></h2>
+    <div class="grid">
+      <div class="stat" onclick="editStat('rev', 'Today Revenue (ZAR)')">
+        <div class="label">Today Revenue</div>
+        <div class="val" id="rev">R 4,850</div>
+        <div class="hint">Tap to edit</div>
+      </div>
+      <div class="stat" onclick="editStat('orders', 'Open Orders')">
+        <div class="label">Open Orders</div>
+        <div class="val" id="orders">7</div>
+        <div class="hint">Tap to edit</div>
+      </div>
+      <div class="stat" onclick="editStat('tasks', 'Lynnie Tasks Status')">
+        <div class="label">Lynnie Tasks</div>
+        <div class="val" id="tasks">3 Active</div>
+        <div class="hint">Tap to edit</div>
+      </div>
+      <div class="stat" onclick="editStat('weather', 'Weather / Location')">
+        <div class="label" id="wxLabel">Manzini Wx</div>
+        <div class="val" id="weather">22&deg;C Clear</div>
+        <div class="hint">Tap to edit</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Quick Launcher Controls</h2>
+    <button class="btn" onclick="openHomeSettings()">Set Default Launcher</button>
+    <button class="btn btn-outline" onclick="switchTab('profile', document.getElementById('nav-profile'))">Edit My Info</button>
+    <button class="btn btn-outline" onclick="switchTab('apps', document.getElementById('nav-apps'))">App Drawer</button>
+  </div>
+</div>
+
+<!-- PERSONAL INFO / PROFILE FOR LYNNIE TAB -->
+<div id="tab-profile" class="container">
+  <div class="card">
+    <h2>My Personal Info &amp; Lynnie Memory <span class="badge" id="memBadge">Synced</span></h2>
+    <label class="fld">Full Name / Preferred Name
+      <input id="pfName" placeholder="e.g. Felix N." />
+    </label>
+    <label class="fld">Title / Role
+      <input id="pfRole" placeholder="e.g. Founder &amp; Managing Director" />
+    </label>
+    <label class="fld">Company / Subtitle (updates header)
+      <input id="pfCompany" placeholder="e.g. PSG ProMaestro • Fix-It Kings" />
+    </label>
+    <label class="fld">City / Location
+      <input id="pfLocation" placeholder="e.g. Manzini, Eswatini" />
+    </label>
+    <label class="fld">Phone / WhatsApp
+      <input id="pfPhone" placeholder="+268 ..." />
+    </label>
+    <label class="fld">Email
+      <input id="pfEmail" placeholder="you@example.com" />
+    </label>
+    <label class="fld">About Me / Facts for Lynnie to Know
+      <textarea id="pfBio" placeholder="Write your goals, routines, VIP clients, family notes, preferences, or anything Lynnie should remember about you..."></textarea>
+    </label>
+    <button class="btn" onclick="saveProfile()">Save &amp; Sync to Lynnie</button>
+    <button class="btn btn-outline" onclick="exportProfile()">Export / Share JSON</button>
+  </div>
+
+  <div class="card">
+    <h2>Load Info File for Lynnie (.json / .txt)</h2>
+    <p style="font-size:11.5px; color:var(--muted);">Import a previously exported JSON profile or a plain-text notes file so Lynnie learns more about you.</p>
+    <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" onchange="handleImport(event)" />
+    <label class="fld">Or paste JSON / personal notes here
+      <textarea id="pasteImport" placeholder='{"name":"Felix","bio":"..."} or plain notes...'></textarea>
+    </label>
+    <button class="btn" onclick="loadPastedInfo()">Load Pasted Info</button>
+  </div>
+</div>
+
+<!-- REAL ANDROID APP DRAWER TAB -->
+<div id="tab-apps" class="container">
+  <div class="card">
+    <h2>Installed Apps <span class="badge" id="appCount">0 Apps</span></h2>
+    <input id="appSearch" placeholder="Search installed apps..." oninput="renderApps()" />
+    <div class="app-grid" id="appGrid"></div>
+  </div>
+</div>
+
+<!-- LYNNIE AI TAB -->
+<div id="tab-lynnie" class="container">
+  <div class="card">
+    <h2>Lynnie AI Mobile Harness <span class="badge">Knows You</span></h2>
+    <div class="chat-box" id="chatBox"></div>
+    <input id="chatInput" placeholder="Ask Lynnie (e.g. 'Who am I?', 'What do you know about me?')..." />
+    <button class="btn" onclick="sendChat()">Send Command</button>
+    <button class="btn btn-outline" onclick="clearChat()">Clear</button>
+  </div>
+</div>
+
+<!-- BUSINESS HUB TAB -->
+<div id="tab-business" class="container">
+  <div class="card">
+    <h2>Business Hub POS &amp; Invoice</h2>
+    <input id="invClient" placeholder="Client Name (e.g. Fix-It Kings Site A)" />
+    <input id="invAmount" type="number" placeholder="Amount in ZAR" />
+    <button class="btn" onclick="addSale()">Record Sale</button>
+    <button class="btn btn-outline" onclick="window.print()">Print Preview</button>
+    <div id="salesLog" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- AUTOMATION TAB -->
+<div id="tab-auto" class="container">
+  <div class="card">
+    <h2>Automation Centre &amp; Settings</h2>
+    <div class="toggle-row"><span>Accessibility Bridge</span><button class="btn btn-small" onclick="openNativeAccessibility()">Open</button></div>
+    <div class="toggle-row"><span>Auto-Reply Heads</span><input type="checkbox" style="width:auto;" checked onchange="nativeToast('Auto-Reply toggled')" /></div>
+    <div class="toggle-row"><span>Notification Listener</span><input type="checkbox" style="width:auto;" checked onchange="nativeToast('Notification Listener toggled')" /></div>
+    <button class="btn" onclick="nativeToast('Automation Engine Synced')">Sync Rules</button>
+    <button class="btn btn-outline" onclick="resetAllData()">Reset All Data</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button id="nav-home" class="active" onclick="switchTab('home', this)">&#127968;<span>Home</span></button>
+  <button id="nav-profile" onclick="switchTab('profile', this)">&#128100;<span>My Info</span></button>
+  <button id="nav-apps" onclick="switchTab('apps', this)">&#128241;<span>Apps</span></button>
+  <button id="nav-lynnie" onclick="switchTab('lynnie', this)">&#129302;<span>Lynnie</span></button>
+  <button id="nav-business" onclick="switchTab('business', this)">&#128188;<span>Business</span></button>
+  <button id="nav-auto" onclick="switchTab('auto', this)">&#9881;&#65039;<span>Auto</span></button>
+</nav>
+
+<script>
+  const defaultProfile = {
+    name: "Felix",
+    role: "Founder & Executive",
+    company: "PSG ProMaestro • Fix-It Kings",
+    location: "Manzini, Eswatini",
+    phone: "",
+    email: "",
+    bio: "Owner of PSG ProMaestro Solutions Group & Fix-It Kings."
+  };
+  const defaultStats = {
+    rev: 4850,
+    orders: "7",
+    tasks: "3 Active",
+    weather: "22°C Clear"
+  };
+
+  let profile = JSON.parse(localStorage.getItem('fn_profile') || 'null') || defaultProfile;
+  let stats = JSON.parse(localStorage.getItem('fn_stats') || 'null') || defaultStats;
+  let sales = JSON.parse(localStorage.getItem('fn_sales') || '[]');
+  let chatHistory = JSON.parse(localStorage.getItem('fn_chat') || '[]');
+  let installedApps = [];
+
+  function updateClock() {
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toTimeString().slice(0,5) + ' SAST';
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  function applyProfileToUI() {
+    document.getElementById('hdrSub').textContent = profile.company || defaultProfile.company;
+    document.getElementById('welcomeTitle').textContent = (profile.name ? profile.name + "'s " : "") + "Executive Overview";
+    document.getElementById('wxLabel').textContent = (profile.location ? profile.location.split(',')[0] : 'Local') + ' Wx';
+    document.getElementById('pfName').value = profile.name || '';
+    document.getElementById('pfRole').value = profile.role || '';
+    document.getElementById('pfCompany').value = profile.company || '';
+    document.getElementById('pfLocation').value = profile.location || '';
+    document.getElementById('pfPhone').value = profile.phone || '';
+    document.getElementById('pfEmail').value = profile.email || '';
+    document.getElementById('pfBio').value = profile.bio || '';
+  }
+
+  function renderStats() {
+    document.getElementById('rev').textContent = 'R ' + Number(stats.rev || 0).toLocaleString();
+    document.getElementById('orders').textContent = stats.orders || '0';
+    document.getElementById('tasks').textContent = stats.tasks || 'None';
+    document.getElementById('weather').textContent = stats.weather || '--';
+  }
+
+  function editStat(key, label) {
+    const current = stats[key];
+    const next = prompt('Edit ' + label + ':', current);
+    if (next === null) return;
+    stats[key] = (key === 'rev') ? (parseFloat(next.replace(/[^0-9.-]/g,'')) || 0) : next;
+    localStorage.setItem('fn_stats', JSON.stringify(stats));
+    renderStats();
+    nativeToast(label + ' updated');
+  }
+
+  function saveProfile() {
+    profile = {
+      name: document.getElementById('pfName').value.trim(),
+      role: document.getElementById('pfRole').value.trim(),
+      company: document.getElementById('pfCompany').value.trim(),
+      location: document.getElementById('pfLocation').value.trim(),
+      phone: document.getElementById('pfPhone').value.trim(),
+      email: document.getElementById('pfEmail').value.trim(),
+      bio: document.getElementById('pfBio').value.trim()
+    };
+    localStorage.setItem('fn_profile', JSON.stringify(profile));
+    applyProfileToUI();
+    nativeToast('Personal info saved & synced to Lynnie!');
+  }
+
+  function exportProfile() {
+    const payload = JSON.stringify({ profile, stats, sales }, null, 2);
+    if (window.FeliNetNative && window.FeliNetNative.shareProfileJson) {
+      window.FeliNetNative.shareProfileJson(payload);
+    } else {
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'psg_profile.json';
+      a.click();
+    }
+  }
+
+  function applyImportedText(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    try {
+      const data = JSON.parse(trimmed);
+      if (data.profile) profile = Object.assign({}, profile, data.profile);
+      else profile = Object.assign({}, profile, data);
+      if (data.stats) stats = Object.assign({}, stats, data.stats);
+      if (Array.isArray(data.sales)) sales = data.sales;
+      localStorage.setItem('fn_profile', JSON.stringify(profile));
+      localStorage.setItem('fn_stats', JSON.stringify(stats));
+      localStorage.setItem('fn_sales', JSON.stringify(sales));
+    } catch (e) {
+      profile.bio = (profile.bio ? profile.bio + "\n" : "") + trimmed;
+      localStorage.setItem('fn_profile', JSON.stringify(profile));
+    }
+    applyProfileToUI();
+    renderStats();
+    renderSales();
+    nativeToast('Loaded your info into Lynnie memory!');
+  }
+
+  function handleImport(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => applyImportedText(String(e.target.result || ''));
+    reader.readAsText(file);
+  }
+
+  function loadPastedInfo() {
+    const el = document.getElementById('pasteImport');
+    applyImportedText(el.value);
+    el.value = '';
+  }
+
+  function renderSales() {
+    const box = document.getElementById('salesLog');
+    if (!sales.length) {
+      box.innerHTML = '<div style="font-size:11.5px;color:var(--muted);">No sales recorded yet.</div>';
+      return;
+    }
+    box.innerHTML = sales.map((s, idx) =>
+      '<div class="sale-row">' +
+      '<span>+ ' + s.c + ': <b>R ' + Number(s.a).toFixed(2) + '</b></span>' +
+      '<span>' +
+      '<button class="btn btn-outline btn-small" onclick="editSale(' + idx + ')">Edit</button> ' +
+      '<button class="btn-danger" onclick="deleteSale(' + idx + ')">Del</button>' +
+      '</span></div>'
+    ).join('');
+  }
+
+  function addSale() {
+    const c = document.getElementById('invClient').value.trim() || 'Walk-in Client';
+    const a = parseFloat(document.getElementById('invAmount').value) || 0;
+    if (a <= 0) return;
+    stats.rev = Number(stats.rev || 0) + a;
+    sales.unshift({ c, a });
+    localStorage.setItem('fn_stats', JSON.stringify(stats));
+    localStorage.setItem('fn_sales', JSON.stringify(sales));
+    renderStats();
+    renderSales();
+    document.getElementById('invClient').value = '';
+    document.getElementById('invAmount').value = '';
+    nativeToast('Recorded R ' + a.toFixed(2));
+  }
+
+  function editSale(idx) {
+    const s = sales[idx];
+    const nc = prompt('Edit client name:', s.c);
+    if (nc === null) return;
+    const na = parseFloat(prompt('Edit amount (ZAR):', s.a));
+    if (isNaN(na)) return;
+    stats.rev = Number(stats.rev || 0) - Number(s.a) + na;
+    sales[idx] = { c: nc.trim() || s.c, a: na };
+    localStorage.setItem('fn_stats', JSON.stringify(stats));
+    localStorage.setItem('fn_sales', JSON.stringify(sales));
+    renderStats();
+    renderSales();
+  }
+
+  function deleteSale(idx) {
+    stats.rev = Math.max(0, Number(stats.rev || 0) - Number(sales[idx].a));
+    sales.splice(idx, 1);
+    localStorage.setItem('fn_stats', JSON.stringify(stats));
+    localStorage.setItem('fn_sales', JSON.stringify(sales));
+    renderStats();
+    renderSales();
+  }
+
+  function renderChat() {
+    const box = document.getElementById('chatBox');
+    if (!chatHistory.length) {
+      chatHistory = [{
+        who: 'ai',
+        text: 'Ready, ' + (profile.name || 'Boss') + '. I have your profile loaded (' + (profile.location || 'location not set') + '). Ask me anything or update your notes in the My Info tab.'
+      }];
+    }
+    box.innerHTML = chatHistory.map(m => '<div class="msg ' + m.who + '">' + m.text + '</div>').join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim(); if (!txt) return;
+    chatHistory.push({ who: 'me', text: txt });
+    const q = txt.toLowerCase();
+    let reply = '';
+    if (q.includes('who am i') || q.includes('about me') || q.includes('my info') || q.includes('know about')) {
+      reply = 'Here is what I know about you, ' + (profile.name || 'Friend') +
+        ': Role: ' + (profile.role || '—') +
+        ' | Company: ' + (profile.company || '—') +
+        ' | Location: ' + (profile.location || '—') +
+        (profile.phone ? ' | Phone: ' + profile.phone : '') +
+        (profile.email ? ' | Email: ' + profile.email : '') +
+        '. Notes: ' + (profile.bio || 'No extra notes yet — add them in My Info.');
+    } else if (q.includes('revenue') || q.includes('sales')) {
+      reply = 'Current tracked revenue is R ' + Number(stats.rev || 0).toLocaleString() + ' across ' + sales.length + ' recorded sale(s).';
+    } else {
+      reply = 'Got it, ' + (profile.name || 'Boss') + '! I noted "' + txt + '" in this session.';
+    }
+    chatHistory.push({ who: 'ai', text: reply });
+    localStorage.setItem('fn_chat', JSON.stringify(chatHistory));
+    inp.value = '';
+    renderChat();
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    localStorage.removeItem('fn_chat');
+    renderChat();
+  }
+
+  function loadApps() {
+    if (window.FeliNetNative && window.FeliNetNative.getInstalledApps) {
+      try { installedApps = JSON.parse(window.FeliNetNative.getInstalledApps()); } catch (e) { installedApps = []; }
+    } else {
+      installedApps = [
+        { label: "Phone", package: "com.android.dialer" },
+        { label: "WhatsApp", package: "com.whatsapp" },
+        { label: "Chrome", package: "com.android.chrome" },
+        { label: "Settings", package: "com.android.settings" }
+      ];
+    }
+    renderApps();
+  }
+
+  function renderApps() {
+    const q = (document.getElementById('appSearch').value || '').toLowerCase();
+    const filtered = installedApps.filter(a => a.label.toLowerCase().includes(q) || a.package.toLowerCase().includes(q));
+    document.getElementById('appCount').textContent = filtered.length + ' Apps';
+    document.getElementById('appGrid').innerHTML = filtered.map(a =>
+      '<div class="app-tile" onclick="launchApp(\'' + a.package + '\')">' +
+      '<div class="icon">' + (a.label[0] || 'A').toUpperCase() + '</div>' +
+      '<div class="name">' + a.label + '</div></div>'
+    ).join('');
+  }
+
+  function launchApp(pkg) {
+    if (window.FeliNetNative && window.FeliNetNative.launchApp) window.FeliNetNative.launchApp(pkg);
+    else alert('Would launch: ' + pkg);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    if (name === 'apps' && installedApps.length === 0) loadApps();
+    if (name === 'lynnie') renderChat();
+  }
+
+  function resetAllData() {
+    if (!confirm('Reset all saved profile, stats, sales, and chat history?')) return;
+    localStorage.clear();
+    profile = Object.assign({}, defaultProfile);
+    stats = Object.assign({}, defaultStats);
+    sales = [];
+    chatHistory = [];
+    applyProfileToUI();
+    renderStats();
+    renderSales();
+    renderChat();
+    nativeToast('All data reset to defaults');
+  }
+
+  window.goHome = function() { switchTab('home', document.getElementById('nav-home')); };
+  window.onAndroidBack = function() {
+    if (!document.getElementById('tab-home').classList.contains('active')) { window.goHome(); return true; }
+    return false;
+  };
+
+  function nativeToast(msg) {
+    if (window.FeliNetNative) window.FeliNetNative.showToast(msg);
+    else alert(msg);
+  }
+  function openNativeAccessibility() {
+    if (window.FeliNetNative) window.FeliNetNative.openAccessibilitySettings();
+    else alert('Run inside the Android APK to open Accessibility Settings.');
+  }
+  function openHomeSettings() {
+    if (window.FeliNetNative && window.FeliNetNative.openHomeLauncherSettings) window.FeliNetNative.openHomeLauncherSettings();
+    else alert('Run inside the Android APK to set this as your default HOME launcher.');
+  }
+
+  applyProfileToUI();
+  renderStats();
+  renderSales();
+  renderChat();
+  loadApps();
+</script>
+</body>
+</html>
